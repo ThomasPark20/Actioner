@@ -82,6 +82,16 @@ feeds:
 
 # Your feeds — add them here. Fetched alongside the defaults above.
 custom_feeds:
+  - name: SOC Prime Blog
+    type: url
+    url: https://socprime.com/blog/feed/
+  - name: Security Online CVE Watchtower
+    type: url
+    url: https://securityonline.info/feed/cve-watchtower/
+  - name: CCCS Alerts and Advisories
+    type: url
+    url: https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en
+
   # Public feed:
   # - name: My Vendor Blog
   #   type: url
