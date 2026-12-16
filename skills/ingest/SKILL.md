@@ -9,7 +9,7 @@ Pull the configured CTI feeds and produce two things: (a) the **qualifying set**
 
 ## Step 1 — Read feed config
 
-Read `feeds.yaml` from the plugin/repo root. It has **two feed sections — `feeds:` (shipped defaults) and `custom_feeds:` (the user's own). Read BOTH and combine them into one list; `custom_feeds` is not optional and is not a fallback.** Each entry has a `name`, a `type` (`url` or `repo`, default `url`), and either a `url` or a `repo`+`path`:
+Read `feeds.yaml` from the plugin/repo root. It has **two feed sections — `feeds:` (shipped defaults) and `custom_feeds:` (the user's own). Read BOTH and combine them into one list; `custom_feeds` is not optional and is not a fallback.** Each entry has a `name`, a `type` (`url`, `repo` or `telegram`; default `url`), and that type's fields (`url`; `repo`+`path`; `channel`):
 
 ```yaml
 feeds:
@@ -31,6 +31,11 @@ The combined list (`feeds` + `custom_feeds`) is the full feed set for every step
 **Fetch every feed in the combined list (`feeds` + `custom_feeds`) — all N of them, no exceptions.** Count them up front. Do **not** sample a "representative subset," do **not** stop after the "primary" or "key" sources, do **not** fetch only enough to "gauge reachability." A run that attempted fewer than N has silently skipped sources and is **incomplete** — fetch the rest before triaging. The digest's coverage line must account for all N (`R of N reachable`).
 
 - **`type: url`** — fetch the RSS/Atom XML with **web_fetch**, and parse each entry: title, canonical URL, snippet (`<description>`/`<summary>`), published date, source name. **Requires the routine environment's network Access level to be `Full` (or `Custom` + feed domains)** — under the default `Trusted` level the egress proxy 403s feed domains and you'll reach almost nothing (see `/actioner:setup`).
+- **`type: telegram`** — do NOT web_fetch these. Use the **telegram** skill (`skills/telegram/SKILL.md`): run its fetcher once for all of them:
+  ```bash
+  python3 /tmp/actioner/skills/telegram/fetch.py /tmp/actioner/feeds.yaml --since <date of the last digest in the sink repo, else 2 days ago (YYYY-MM-DD)> > /tmp/actioner-items.jsonl
+  ```
+  Each line is an item (`source`, `title`, `url`, `snippet`, `published`); treat them exactly like parsed RSS entries. The last line is `{"_coverage": [...]}`: each listed source counts toward N, reachable if `ok` is true; log each `ok: false` with its `error` as a failed feed. Telegram posts are unvetted chatter: a post is a lead, never a source of truth — the researcher must confirm it from a vendor advisory or primary write-up before generating anything.
 - **`type: repo`** — read the intel files from the connected repo at `repo`/`path` (the routine pulls them via the GitHub connector). Treat each as a source item with the same fields.
 - **Errors:** if a feed fails (timeout, 403, 404, malformed XML), log `[WARN] Failed to fetch: {name} ({url}) — {error}` and skip it. One dead feed never blocks the run — but **count reachable vs total and surface it in the digest** (Step 6) so gaps aren't silent. Near-zero reachability is the `Trusted`-egress signature, not dead feeds — fix the environment Access level.
 

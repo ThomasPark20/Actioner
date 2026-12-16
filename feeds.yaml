@@ -4,9 +4,11 @@
 #   feeds:        — the shipped defaults. Edit if you like, but toolkit updates may change them.
 #   custom_feeds: — YOUR feeds. Add yours here; this section is yours to own.
 #
-# Each entry: name, type (url | repo; default url), and a url OR repo+path.
-#   type: url   — public RSS/Atom feed, fetched via web_fetch
-#   type: repo  — private/internal intel pulled from a connected GitHub repo
+# Each entry: name, type (default url), plus that type's fields.
+#   type: url            — public RSS/Atom feed, fetched via web_fetch. Needs: url
+#   type: repo           — private/internal intel from a connected GitHub repo. Needs: repo, path
+#   type: telegram       — a PUBLIC Telegram channel via its t.me/s/ preview. Needs: channel
+# telegram entries are fetched by the telegram skill (skills/telegram).
 #
 # Note: feeds need the routine environment's network Access level = `Full` (or
 # `Custom` + feed domains); under the default `Trusted` level the egress proxy
@@ -132,6 +134,11 @@ custom_feeds:
   # - name: My Vendor Blog
   #   type: url
   #   url: https://example.com/feed.xml
+  #
+  # Public Telegram channel (no login; private channels are not supported):
+  # - name: Some CVE channel
+  #   type: telegram
+  #   channel: channelname
   #
   # Private/internal intel (pulled from a connected repo — see /actioner:setup):
   # - name: Internal CTI
