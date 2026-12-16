@@ -50,7 +50,7 @@ Two methods of execution.
 
 ## How It Works
 
-A chain of skills and isolated subagents, all inside Claude Code — no servers, no containers. `/actioner:research` orchestrates: **ioc-extract** (IOCs + ATT&CK TTPs) → **rule-gen** (generate → compile-verify → convert to Splunk/CrowdStrike) → **critic** (production-readiness gate) → report. The autonomous routine wraps the same engine — an **ingest** triage stage selects qualifying feed items up front, and a commit step writes detections to a GitHub repo at the end.
+A chain of skills and isolated subagents, all inside Claude Code — no servers, no containers. `/actioner:research` orchestrates: **ioc-extract** (IOCs + ATT&CK TTPs) → **rule-gen** (generate → compile-verify → convert to Splunk/CrowdStrike) → **critic** (production-readiness gate) → report. The autonomous routine wraps the same engine — an **ingest** triage stage selects qualifying feed items up front, and a commit step writes detections to a GitHub repo at the end. Sources are RSS/Atom feeds plus, optionally, public Telegram channels via the pluggable **telegram** skill.
 
 ## Set Up More
 

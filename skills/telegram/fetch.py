@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch Actioner's non-RSS feed types and print normalized items as JSON lines.
+"""Actioner telegram skill: read PUBLIC Telegram channels as feed items (JSON lines).
 
-Handles the entries in feeds.yaml whose `type` is:
-  telegram       A PUBLIC Telegram channel, read from its t.me/s/<channel> preview.
+Reads the `type: telegram` entries of feeds.yaml (each with a `channel`) from the
+channel's t.me/s/<channel> web preview: no login, latest ~20 posts. Private channels
+are not supported. Other entry types are ignored; the ingest skill fetches those.
 
-`url` and `repo` entries are ignored here; the ingest skill fetches those itself.
+One-off use without feeds.yaml:  fetch.py --channel <name> [--since YYYY-MM-DD]
 
 Output (stdout): one JSON object per item:
   {"source", "title", "url", "snippet", "published", "type"}
@@ -25,7 +26,7 @@ import urllib.request
 
 import yaml
 
-UA = "Mozilla/5.0 (compatible; actioner-ingest)"
+UA = "Mozilla/5.0 (compatible; actioner-telegram)"
 TIMEOUT = 30
 
 
@@ -78,14 +79,20 @@ HANDLERS = {"telegram": telegram}
 
 def main(argv):
     path, since = "feeds.yaml", dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=2)
+    channels = []
     args = iter(argv)
     for a in args:
         if a == "--since":
             since = dt.date.fromisoformat(next(args))
+        elif a == "--channel":
+            channels.append(next(args))
         else:
             path = a
-    cfg = yaml.safe_load(open(path)) or {}
-    entries = (cfg.get("feeds") or []) + (cfg.get("custom_feeds") or [])
+    if channels:
+        entries = [{"name": c, "type": "telegram", "channel": c} for c in channels]
+    else:
+        cfg = yaml.safe_load(open(path)) or {}
+        entries = (cfg.get("feeds") or []) + (cfg.get("custom_feeds") or [])
     coverage = []
     for e in entries:
         kind = e.get("type", "url")

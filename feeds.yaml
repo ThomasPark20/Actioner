@@ -8,7 +8,7 @@
 #   type: url            — public RSS/Atom feed, fetched via web_fetch. Needs: url
 #   type: repo           — private/internal intel from a connected GitHub repo. Needs: repo, path
 #   type: telegram       — a PUBLIC Telegram channel via its t.me/s/ preview. Needs: channel
-# telegram entries are fetched by scripts/fetch_sources.py (see skills/ingest).
+# telegram entries are fetched by the telegram skill (skills/telegram).
 #
 # Note: feeds need the routine environment's network Access level = `Full` (or
 # `Custom` + feed domains); under the default `Trusted` level the egress proxy
