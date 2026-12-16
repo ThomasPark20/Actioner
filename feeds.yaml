@@ -91,6 +91,42 @@ custom_feeds:
   - name: CCCS Alerts and Advisories
     type: url
     url: https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=en
+  - name: Aikido Blog
+    type: url
+    url: https://www.aikido.dev/blog/rss.xml
+  - name: Trail of Bits
+    type: url
+    url: https://blog.trailofbits.com/feed/
+  - name: watchTowr Labs
+    type: url
+    url: https://labs.watchtowr.com/rss/
+  - name: Rapid7 Blog
+    type: url
+    url: https://www.rapid7.com/blog/rss/
+  - name: Google Threat Intelligence
+    type: url
+    url: https://feeds.feedburner.com/threatintelligence/pvexyqv7v0v
+  - name: Google Project Zero
+    type: url
+    url: https://googleprojectzero.blogspot.com/feeds/posts/default
+  - name: Huntress Blog
+    type: url
+    url: https://www.huntress.com/blog/rss.xml
+  - name: GreyNoise Blog
+    type: url
+    url: https://www.greynoise.io/blog/rss.xml
+  - name: Volexity
+    type: url
+    url: https://www.volexity.com/feed/
+  - name: Arctic Wolf
+    type: url
+    url: https://arcticwolf.com/resources/blog/feed/
+  - name: CERT-EU Security Advisories
+    type: url
+    url: https://cert.europa.eu/publications/security-advisories-rss
+  - name: SANS ISC
+    type: url
+    url: https://isc.sans.edu/rssfeed_full.xml
 
   # Public feed:
   # - name: My Vendor Blog
