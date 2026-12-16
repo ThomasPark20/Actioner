@@ -7,11 +7,8 @@
 # Each entry: name, type (default url), plus that type's fields.
 #   type: url            — public RSS/Atom feed, fetched via web_fetch. Needs: url
 #   type: repo           — private/internal intel from a connected GitHub repo. Needs: repo, path
-#   type: vulncheck_kev  — VulnCheck KEV (known exploited vulns), newly added entries.
-#                          Needs a free VulnCheck Community token saved as a network
-#                          secret for api.vulncheck.com (or VULNCHECK_API_TOKEN).
 #   type: telegram       — a PUBLIC Telegram channel via its t.me/s/ preview. Needs: channel
-# vulncheck_kev and telegram are fetched by scripts/fetch_sources.py (see skills/ingest).
+# telegram entries are fetched by scripts/fetch_sources.py (see skills/ingest).
 #
 # Note: feeds need the routine environment's network Access level = `Full` (or
 # `Custom` + feed domains); under the default `Trusted` level the egress proxy
@@ -137,10 +134,6 @@ custom_feeds:
   # - name: My Vendor Blog
   #   type: url
   #   url: https://example.com/feed.xml
-  #
-  # Known exploited vulns from VulnCheck KEV (free Community token required):
-  # - name: VulnCheck KEV
-  #   type: vulncheck_kev
   #
   # Public Telegram channel (no login; private channels are not supported):
   # - name: Some CVE channel

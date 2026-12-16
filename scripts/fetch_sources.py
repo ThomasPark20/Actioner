@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Fetch Actioner's non-RSS feed types and print normalized items as JSON lines.
 
-Handles the entries in feeds.yaml whose `type` is one of:
-  vulncheck_kev  VulnCheck KEV (known exploited vulns). Needs a free VulnCheck
-                 Community token, injected by the environment as a network secret
-                 for api.vulncheck.com, or set in VULNCHECK_API_TOKEN.
+Handles the entries in feeds.yaml whose `type` is:
   telegram       A PUBLIC Telegram channel, read from its t.me/s/<channel> preview.
 
 `url` and `repo` entries are ignored here; the ingest skill fetches those itself.
@@ -20,7 +17,6 @@ Standard library plus PyYAML only.
 import datetime as dt
 import html
 import json
-import os
 import re
 import sys
 import urllib.error
@@ -37,54 +33,6 @@ def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
         return r.read().decode("utf-8", "replace")
-
-
-def vulncheck_kev(entry, since):
-    """Entries added to VulnCheck KEV on or after `since`."""
-    base = "https://api.vulncheck.com/v3/index/vulncheck-kev"
-    headers = {"Accept": "application/json"}
-    token = os.environ.get("VULNCHECK_API_TOKEN")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    # _timestamp (last modified) >= since is a superset of date_added >= since.
-    params = {"lastModStartDate": since.isoformat(), "limit": 100, "start_cursor": ""}
-    items, pages = [], 0
-    while pages < int(entry.get("max_pages", 20)):
-        url = base + "?" + urllib.parse.urlencode(params)
-        try:
-            data = json.loads(get(url, headers))
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403):
-                raise RuntimeError(
-                    f"HTTP {e.code}: no VulnCheck token reached the API. Save a free "
-                    "Community token as a network secret for api.vulncheck.com "
-                    "(or set VULNCHECK_API_TOKEN)") from None
-            raise
-        pages += 1
-        for k in data.get("data") or []:
-            added = (k.get("date_added") or "")[:10]
-            if added and added < since.isoformat():
-                continue  # modified recently, but not newly added
-            cves = ", ".join(k.get("cve") or [])
-            refs = [r.get("url") for r in (k.get("vulncheck_reported_exploitation") or []) if r.get("url")]
-            name = k.get("vulnerabilityName") or f"{k.get('vendorProject', '')} {k.get('product', '')}".strip()
-            items.append({
-                "title": f"{cves}: {name}".strip(": "),
-                "url": refs[0] if refs else f"https://vulncheck.com/browse/cve/{(k.get('cve') or [''])[0]}",
-                "snippet": " ".join(filter(None, [
-                    k.get("shortDescription"),
-                    f"Ransomware use: {k['knownRansomwareCampaignUse']}." if k.get("knownRansomwareCampaignUse") else "",
-                    f"Exploitation reports: {len(refs)}." if refs else "",
-                    f"Public exploits (XDB): {len(k.get('vulncheck_xdb') or [])}." if k.get("vulncheck_xdb") else "",
-                    f"CISA KEV since {k['cisa_date_added'][:10]}." if k.get("cisa_date_added") else "Not in CISA KEV.",
-                ])),
-                "published": k.get("date_added"),
-            })
-        nxt = (data.get("_meta") or {}).get("next_cursor")
-        if not nxt:
-            break
-        params = {"cursor": nxt, "limit": 100}
-    return items
 
 
 MSG_RE = re.compile(r'<div class="tgme_widget_message [^"]*"[^>]*data-post="([^"]+)"(.*?)(?=<div class="tgme_widget_message [^"]*"[^>]*data-post=|\Z)', re.S)
@@ -125,7 +73,7 @@ def telegram(entry, since):
     return items
 
 
-HANDLERS = {"vulncheck_kev": vulncheck_kev, "telegram": telegram}
+HANDLERS = {"telegram": telegram}
 
 
 def main(argv):
